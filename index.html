@@ -45,6 +45,7 @@
             padding: 20px;
             border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
         }
 
         .toolbar {
@@ -68,6 +69,63 @@
 
         button:hover {
             background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* ฟอร์มเพิ่มรายการ */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+        }
+
+        .field-error {
+            display: block;
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 5px;
+            min-height: 18px;
+        }
+
+        .save-button {
+            width: 100%;
+            background: #16a34a;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        .save-button:hover {
+            background: #15803d;
+        }
+
+        .success-message {
+            display: none;
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
         }
 
         .table-wrapper {
@@ -155,7 +213,7 @@
     </style>
 </head>
 
-<body>
+<body>https://supabase.com/dashboard/project/toplspuwptkuvcwkevmi/sql/fe3087a2-e489-4244-8227-aaa44f137bfc
 
 <div class="container">
 
@@ -164,6 +222,50 @@
         <p>ระบบบันทึกและตรวจสอบรายการยืมอุปกรณ์กีฬา</p>
     </div>
 
+    <!-- ฟอร์มเพิ่มรายการยืม -->
+    <div class="card">
+
+        <h2>📝 เพิ่มรายการยืมอุปกรณ์กีฬา</h2>
+
+        <form id="borrowForm">
+
+            <div class="form-group">
+                <label for="item">ของที่ยืม (item)</label>
+
+                <input
+                    type="text"
+                    id="item"
+                    placeholder="กรอกชื่ออุปกรณ์กีฬา"
+                >
+
+                <span class="field-error" id="itemError"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="borrower">ผู้ยืม (borrower)</label>
+
+                <input
+                    type="text"
+                    id="borrower"
+                    placeholder="กรอกชื่อผู้ยืม"
+                >
+
+                <span class="field-error" id="borrowerError"></span>
+            </div>
+
+            <button type="submit" class="save-button" id="saveButton">
+                💾 บันทึกรายการ
+            </button>
+
+            <div id="successMessage" class="success-message">
+                บันทึกข้อมูลสำเร็จ!
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- ตารางแสดงรายการ -->
     <div class="card">
 
         <div class="toolbar">
@@ -178,7 +280,9 @@
         </div>
 
         <div class="table-wrapper">
+
             <table id="borrowTable" style="display:none;">
+
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -190,12 +294,15 @@
                 </thead>
 
                 <tbody id="tableBody"></tbody>
+
             </table>
+
         </div>
 
         <div class="footer" id="total"></div>
 
     </div>
+
 </div>
 
 <script>
@@ -207,7 +314,11 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_UsDubPYab-7lhQrjzNMk8Q_d6ope6xA";
 
+
+// ==============================
 // ดึงข้อมูลจากตาราง borrow
+// ==============================
+
 async function loadData() {
 
     const errorPanel = document.getElementById("errorPanel");
@@ -239,6 +350,7 @@ async function loadData() {
 
         if (!response.ok) {
             const errorText = await response.text();
+
             throw new Error(
                 `HTTP ${response.status}: ${errorText}`
             );
@@ -249,8 +361,10 @@ async function loadData() {
         message.style.display = "none";
 
         if (data.length === 0) {
+
             message.style.display = "block";
             message.textContent = "ยังไม่มีรายการยืมอุปกรณ์กีฬา";
+
             return;
         }
 
@@ -274,28 +388,39 @@ async function loadData() {
             ];
 
             values.forEach(value => {
+
                 const td = document.createElement("td");
+
                 td.textContent = value ?? "-";
+
                 tr.appendChild(td);
+
             });
 
             const statusTd = document.createElement("td");
+
             const badge = document.createElement("span");
 
             badge.className = `status ${statusClass}`;
+
             badge.textContent = row.status ?? "-";
 
             statusTd.appendChild(badge);
+
             tr.appendChild(statusTd);
 
             const dateTd = document.createElement("td");
+
             dateTd.textContent = date;
+
             tr.appendChild(dateTd);
 
             tableBody.appendChild(tr);
+
         });
 
         table.style.display = "table";
+
         total.textContent = `ทั้งหมด ${data.length} รายการ`;
 
     } catch (error) {
@@ -303,14 +428,149 @@ async function loadData() {
         message.style.display = "none";
 
         errorPanel.style.display = "block";
+
         errorPanel.textContent =
             "เกิดข้อผิดพลาดในการโหลดข้อมูล: " + error.message;
 
         console.error(error);
+
     }
+
 }
 
+
+// ==============================
+// เพิ่มข้อมูลใหม่ลง Supabase
+// ==============================
+
+document.getElementById("borrowForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const itemInput = document.getElementById("item");
+    const borrowerInput = document.getElementById("borrower");
+
+    const itemError = document.getElementById("itemError");
+    const borrowerError = document.getElementById("borrowerError");
+
+    const errorPanel = document.getElementById("errorPanel");
+    const successMessage = document.getElementById("successMessage");
+    const saveButton = document.getElementById("saveButton");
+
+    // รับค่าจากฟอร์ม
+    const item = itemInput.value.trim();
+    const borrower = borrowerInput.value.trim();
+
+    // ล้างข้อความแจ้งเตือนเดิม
+    itemError.textContent = "";
+    borrowerError.textContent = "";
+
+    errorPanel.style.display = "none";
+    successMessage.style.display = "none";
+
+    // ตรวจสอบข้อมูล
+    let isValid = true;
+
+    if (item === "") {
+
+        itemError.textContent = "กรุณากรอกชื่ออุปกรณ์กีฬา";
+
+        isValid = false;
+
+    }
+
+    if (borrower === "") {
+
+        borrowerError.textContent = "กรุณากรอกชื่อผู้ยืม";
+
+        isValid = false;
+
+    }
+
+    // หากข้อมูลไม่ครบ ไม่บันทึก
+    if (!isValid) {
+        return;
+    }
+
+    try {
+
+        saveButton.disabled = true;
+
+        saveButton.textContent = "กำลังบันทึก...";
+
+        // ส่งข้อมูลไปยัง Supabase
+        const response = await fetch(
+            `${SUPABASE_URL}/rest/v1/borrow`,
+            {
+                method: "POST",
+
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+
+                body: JSON.stringify({
+
+                    item: item,
+
+                    borrower: borrower,
+
+                    status: "ยืมอยู่",
+
+                    created_at: new Date().toISOString()
+
+                })
+            }
+        );
+
+        if (!response.ok) {
+
+            const errorText = await response.text();
+
+            throw new Error(
+                `HTTP ${response.status}: ${errorText}`
+            );
+
+        }
+
+        // แสดงข้อความเมื่อบันทึกสำเร็จ
+        successMessage.style.display = "block";
+
+        successMessage.textContent =
+            "บันทึกข้อมูลสำเร็จ!";
+
+        // ล้างข้อมูลในฟอร์ม
+        document.getElementById("borrowForm").reset();
+
+        // โหลดรายการใหม่
+        await loadData();
+
+    } catch (error) {
+
+        errorPanel.style.display = "block";
+
+        errorPanel.textContent =
+            "เกิดข้อผิดพลาดในการบันทึกข้อมูล: " + error.message;
+
+        console.error(error);
+
+    } finally {
+
+        saveButton.disabled = false;
+
+        saveButton.textContent = "💾 บันทึกรายการ";
+
+    }
+
+});
+
+
+// ==============================
 // โหลดข้อมูลเมื่อเปิดหน้าเว็บ
+// ==============================
+
 loadData();
 
 </script>
